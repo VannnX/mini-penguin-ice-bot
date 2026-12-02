@@ -8,9 +8,13 @@ import { join } from 'node:path';
 
 const LINE = "This isn't the ice you waddle on — it's small-batch, hand-chipped, and the only cube in Antarctica with a waiting list. One taste and your igloo starts feeling like a rental.";
 
+// Guard: the bounty caps the line at 199 chars; fail loudly instead of
+// submitting a line the gate would reject.
+if (LINE.length > 199) throw new Error(`entry line is ${LINE.length} chars, over the 199 limit`);
+
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
 const file = join(out, 'entry.txt');
 writeFileSync(file, LINE, 'utf8');
 chmodSync(file, 0o644);
-console.log(`entry.txt written (${LINE.length} chars)`);
+console.log(`entry.txt written (${LINE.length}/199 chars)`);
